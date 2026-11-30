@@ -1,0 +1,93 @@
+[
+  {
+    "id": "sample-1",
+    "title": "示例对话：PSMNet",
+    "create_time": 1796034600,
+    "update_time": 1796035200,
+    "mapping": {
+      "root": {
+        "id": "root",
+        "parent": null,
+        "children": [
+          "u1"
+        ],
+        "message": null
+      },
+      "u1": {
+        "id": "u1",
+        "parent": "root",
+        "children": [
+          "a1"
+        ],
+        "message": {
+          "id": "u1",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1796034600,
+          "content": {
+            "parts": [
+              "什么是 PSMNet？"
+            ]
+          }
+        }
+      },
+      "a1": {
+        "id": "a1",
+        "parent": "u1",
+        "children": [
+          "u2"
+        ],
+        "message": {
+          "id": "a1",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1796034660,
+          "content": {
+            "parts": [
+              "PSMNet 是一种立体匹配网络，通过特征提取、代价体构建和三维卷积实现视差估计。"
+            ]
+          }
+        }
+      },
+      "u2": {
+        "id": "u2",
+        "parent": "a1",
+        "children": [
+          "a2"
+        ],
+        "message": {
+          "id": "u2",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1796035100,
+          "content": {
+            "parts": [
+              "如何进行 Dry Run？"
+            ]
+          }
+        }
+      },
+      "a2": {
+        "id": "a2",
+        "parent": "u2",
+        "children": [],
+        "message": {
+          "id": "a2",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1796035200,
+          "content": {
+            "parts": [
+              "Dry Run 是在正式训练前，使用真实数据执行一次前向传播，检查数据读取、张量维度和模型输出。"
+            ]
+          }
+        }
+      }
+    },
+    "current_node": "a2"
+  }
+]

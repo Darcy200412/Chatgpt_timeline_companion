@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Timeline">
+<title>ChatGPT Timeline Companion</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><link rel="stylesheet" href="styles.css">
+</head><body>
+<header class="topbar"><div class="brand"><div class="brand-mark">T</div><div><strong>Timeline Companion</strong><small>本地对话时间轴</small></div></div><div class="top-actions"><label class="import-btn" for="fileInput">导入 JSON</label><input id="fileInput" type="file" accept=".json,application/json" hidden><button id="backupBtn" class="ghost">备份</button></div></header>
+<main class="app-shell">
+<aside class="sidebar"><div class="sidebar-heading"><div><span class="eyebrow">YOUR LIBRARY</span><h1>对话时间轴</h1></div><span id="conversationCount" class="count-pill">0 个会话</span></div>
+<input id="searchInput" class="search" type="search" placeholder="搜索问题、回答或会话…"><div class="filter-row"><button class="filter active" data-filter="all">全部</button><button class="filter" data-filter="starred">收藏</button></div>
+<div id="conversationList" class="conversation-list"><div class="empty-side"><div class="empty-icon">◷</div><strong>还没有导入对话</strong><p>导入 conversations.json 建立时间轴。</p></div></div><div class="privacy-note">▣ 数据仅保存在当前设备的浏览器本地存储中。</div></aside>
+<section class="content"><div id="welcome" class="welcome"><div class="welcome-art">◷</div><h2>让每次提问，都有迹可循。</h2><p>导入 ChatGPT 对话导出文件，按时间浏览问题、查看回答摘要，并快速定位到完整问答。</p><label class="primary-btn" for="fileInput">选择 conversations.json</label><div class="welcome-hint">支持 ChatGPT 数据导出中的 conversations.json</div></div>
+<div id="conversationView" class="conversation-view hidden"><div class="conversation-header"><div class="conversation-title-wrap"><span class="eyebrow" id="conversationDate">CONVERSATION</span><h2 id="conversationTitle">对话标题</h2><p id="conversationMeta"></p></div><button id="starConversation" class="star-btn">☆</button></div>
+<div class="view-toolbar"><div class="tab-switch"><button class="tab active" data-tab="timeline">问题时间轴</button><button class="tab" data-tab="all">完整对话</button></div><span id="questionCount" class="muted"></span></div>
+<div id="timelinePane" class="timeline-layout"><nav id="questionTimeline" class="question-timeline"></nav><article id="answerDetail" class="answer-detail"><div class="detail-placeholder"><div class="empty-icon">↖</div><strong>选择左侧问题</strong><p>点击时间轴中的问题，查看对应回答和摘要。</p></div></article></div><div id="fullChatPane" class="full-chat hidden"></div></div></section></main>
+<div id="toast" class="toast" role="status"></div><script src="parser.js"></script><script src="db.js"></script><script src="app.js"></script>
+</body></html>
