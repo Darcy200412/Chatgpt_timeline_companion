@@ -16,15 +16,17 @@
 <div id="linkModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle">
 <div class="modal-card">
 <div class="modal-head"><div><span class="eyebrow">LOCAL LINK IMPORT</span><h2 id="linkModalTitle">添加 ChatGPT 分享对话</h2></div><button id="closeLinkImport" class="close-modal" aria-label="关闭">×</button></div>
-<p class="modal-help">先在 ChatGPT 中打开分享链接并复制对话文本，再粘贴到下方。所有解析均在本机浏览器完成，不会上传对话内容。</p>
+<p class="modal-help">粘贴 Safari 中复制的 ChatGPT 分享链接，Timeline 将通过你部署的 Cloudflare Worker 自动读取公开分享页面。无需手动复制对话正文。</p>
 <label class="field-label" for="shareUrlInput">ChatGPT 分享链接（必填）</label>
-<input id="shareUrlInput" class="field-input" type="url" placeholder="https://chatgpt.com/share/..." autocomplete="url">
+<input id="shareUrlInput" class="field-input" type="url" placeholder="https://chatgpt.com/share/... 或 https://chatgpt.com/s/t_..." autocomplete="url">
 <label class="field-label" for="shareTitleInput">对话标题（可选）</label>
 <input id="shareTitleInput" class="field-input" type="text" placeholder="例如：PSMNet 模型改进讨论">
-<label class="field-label" for="transcriptInput">粘贴对话文本（必填）</label>
-<textarea id="transcriptInput" class="field-input transcript-input" rows="9" placeholder="请粘贴从 ChatGPT 分享页面复制的完整对话文本。建议包含 User / ChatGPT 或你 / ChatGPT 等角色标识。"></textarea>
-<div class="local-privacy"><span>●</span> 本地处理：不调用代理、不向外部服务器发送对话内容。</div>
-<div class="modal-actions"><button id="cancelLinkImport" class="ghost light-ghost">取消</button><button id="submitLinkImport" class="primary-btn">本地解析并导入</button></div>
+<label class="field-label" for="workerUrlInput">Cloudflare Worker 地址（必填）</label>
+<input id="workerUrlInput" class="field-input" type="url" placeholder="https://your-worker.your-subdomain.workers.dev">
+<label class="field-label" for="workerTokenInput">Worker 访问令牌（必填）</label>
+<input id="workerTokenInput" class="field-input" type="password" placeholder="输入部署 Worker 时设置的 API_TOKEN" autocomplete="off">
+<div class="local-privacy"><span>●</span> 自动读取公开分享页；导入结果保存在本机。Worker 会临时处理页面内容，请勿导入敏感分享。</div>
+<div class="modal-actions"><button id="cancelLinkImport" class="ghost light-ghost">取消</button><button id="submitLinkImport" class="primary-btn">自动获取并导入</button></div>
 <div id="linkImportStatus" class="import-status" aria-live="polite"></div>
 </div></div>
 <div id="toast" class="toast" role="status"></div><script src="parser.js"></script><script src="db.js"></script><script src="app.js"></script>

@@ -45,3 +45,9 @@ ChatGPT → Settings → Data Controls → Export Data，按邮件提示下载 Z
 4. 点击「本地解析并导入」。文本解析、摘要和 IndexedDB 保存均在浏览器本地完成；该功能不会请求代理或外部 AI 服务。
 仅支持 `https://chatgpt.com/share/...` 类型链接。普通私人 `/c/` 地址不支持。
 当前文本解析器依赖角色标签识别轮次；如果复制出的文本不含角色标识，可能无法正确分段。时间戳若不在复制文本中则不会推断。
+
+## 自动分享链接导入（Cloudflare Worker 版）
+
+本次版本新增自动读取公开分享链接功能，支持 `chatgpt.com/share/<id>` 与 `chatgpt.com/s/t_<id>`。需要先部署 ZIP 根目录中的 `cloudflare-worker`，再在“添加分享链接”窗口填写 Worker 地址和访问令牌。详细步骤见 `DEPLOY_WORKER_IMPORT.md`。
+
+注意：`/s/t_...` 可能只分享某个回答或部分内容，并不保证包含完整对话历史。Worker 会临时处理公开分享页面；导入数据保存到本地 IndexedDB。不要导入敏感分享。
