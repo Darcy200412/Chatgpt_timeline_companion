@@ -60,7 +60,7 @@ init().catch(e=>{console.error(e);toast("数据库初始化失败，请使用 Sa
      btn.disabled=true;btn.textContent='正在获取分享内容…';setStatus('正在请求 Cloudflare Worker 读取公开分享页面…');
      const response=await fetch(worker.origin+worker.pathname.replace(/\/$/,''),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({url:parsed.url})});
      let data;try{data=await response.json()}catch{throw Error('Worker 返回的不是有效 JSON，请检查部署地址和 Worker 日志。')}
-     if(!response.ok||!data.ok)throw Error(data.error||'获取分享内容失败（HTTP '+response.status+'）。');
+     if(!response.ok||!data.ok){const detail=data.diagnostics?('\n诊断信息：'+JSON.stringify(data.diagnostics)):'';throw Error((data.error||'获取分享内容失败（HTTP '+response.status+'）。')+detail)}
      const c=data.conversation||{},turns=toTurns(c.messages||[]);if(!turns.length)throw Error('分享页面已读取，但没有解析到可显示的用户或助手文本。');
      const id='cloud-share-'+(c.shareId||parsed.url.split('/').pop()),now=new Date().toISOString();
      const conv={id,title:$('shareTitleInput').value.trim()||c.title||'ChatGPT 分享对话',created:c.createdAt?(typeof c.createdAt==='number'?new Date(c.createdAt*1000).toISOString():new Date(c.createdAt).toISOString()):now,updated:c.updatedAt?(typeof c.updatedAt==='number'?new Date(c.updatedAt*1000).toISOString():new Date(c.updatedAt).toISOString()):now,turns,starred:false,sourceUrl:parsed.url,sourceType:parsed.kind,partial:!!c.partial,messageCount:c.messageCount||c.messages.length};
