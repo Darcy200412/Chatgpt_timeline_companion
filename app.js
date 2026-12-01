@@ -16,3 +16,80 @@ function download(){const b=new Blob([JSON.stringify(conversations,null,2)],{typ
 async function init(){conversations=await TimelineDB.all();list();if(conversations.length){activeId=conversations[0].id;view();}$("fileInput").onchange=e=>e.target.files[0]&&importFile(e.target.files[0]);$("searchInput").oninput=list;document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));list();});document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));$("starConversation").onclick=async()=>{const c=current();if(c){c.starred=!c.starred;await TimelineDB.put(c);view();list();}};$("backupBtn").onclick=download;if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(console.warn);}
 init().catch(e=>{console.error(e);toast("数据库初始化失败，请使用 Safari 打开。")});
 })();
+
+/* Local-only ChatGPT share-link + pasted transcript importer.
+   No fetch(), proxy, external API, or network transmission is used. */
+(function(){
+ const $=id=>document.getElementById(id);
+ if(!$("openLinkImport")) return;
+ const modal=$("linkModal"), status=$("linkImportStatus");
+ function setStatus(s,kind){status.textContent=s||"";status.className="import-status"+(kind?" "+kind:"");}
+ function open(){modal.classList.remove("hidden");setStatus("");}
+ function close(){modal.classList.add("hidden");}
+ $("openLinkImport").onclick=open;
+ $("closeLinkImport").onclick=close;
+ $("cancelLinkImport").onclick=close;
+ modal.addEventListener("click",e=>{if(e.target===modal)close();});
+
+ function validateShareUrl(raw){
+   let u;try{u=new URL(raw.trim());}catch{throw Error("请输入有效的 ChatGPT 分享链接。");}
+   if(u.protocol!=="https:"||!["chatgpt.com","www.chatgpt.com","chat.openai.com"].includes(u.hostname.toLowerCase()))
+     throw Error("仅支持 ChatGPT 官方 HTTPS 分享链接。");
+   const m=u.pathname.match(/^\/share\/([A-Za-z0-9_-]+)\/?$/);
+   if(!m)throw Error("链接必须是 /share/ 格式；普通 /c/ 私人会话链接不支持。");
+   return "https://chatgpt.com/share/"+m[1];
+ }
+ function parseTranscript(text){
+   const lines=text.replace(/\r/g,"").split("\n");
+   const turns=[];
+   let current=null, role=null, buffer=[];
+   const userRe=/^(?:you|user|你|用户)\s*[:：]\s*(.*)$/i;
+   const assistantRe=/^(?:chatgpt|assistant|gpt|助手)\s*[:：]\s*(.*)$/i;
+   function flush(){
+     if(!current)return;
+     const value=buffer.join("\n").trim();
+     if(role==="user")current.question=value;
+     else if(role==="assistant")current.answer=(current.answer?current.answer+"\n\n":"")+value;
+     buffer=[];
+   }
+   for(const line of lines){
+     const um=line.match(userRe), am=line.match(assistantRe);
+     if(um){flush();if(current&&current.question)turns.push(current);current={question:"",answer:"",time:null};role="user";buffer=[um[1]];}
+     else if(am){flush();if(!current)current={question:"",answer:"",time:null};role="assistant";buffer=[am[1]];}
+     else if(current && role){buffer.push(line);}
+   }
+   flush();if(current&&current.question)turns.push(current);
+   return turns.filter(t=>t.question.trim()).map((t,i)=>({...t,id:"local-"+i,summary:summarize(t.answer),order:i}));
+ }
+ function summarize(text){
+   const t=String(text||"").replace(/\s+/g," ").trim();
+   if(!t)return "暂无可提取的文字摘要。";
+   const parts=t.split(/(?<=[。！？.!?])\s+/).filter(Boolean);
+   const s=parts.slice(0,2).join(" ")||t.slice(0,150);
+   return s.length>220?s.slice(0,217)+"…":s;
+ }
+ async function importLocal(){
+   const button=$("submitLinkImport");
+   try{
+     const url=validateShareUrl($("shareUrlInput").value);
+     const transcript=$("transcriptInput").value.trim();
+     if(!transcript)throw Error("请先粘贴分享页面中的对话文本。");
+     button.disabled=true;button.textContent="正在本地解析…";
+     setStatus("正在本机浏览器中解析，不会发送网络请求。");
+     const turns=parseTranscript(transcript);
+     if(!turns.length)throw Error("没有识别到用户问题。请确保复制内容带有 User/ChatGPT 或 用户/助手 角色标识。");
+     const shareId=url.split("/").pop();
+     const title=$("shareTitleInput").value.trim()||"ChatGPT 分享对话";
+     const now=new Date().toISOString();
+     const conversation={id:"local-share-"+shareId,title,created:now,updated:now,turns,starred:false,sourceUrl:url,sourceType:"chatgpt-share-local"};
+     const all=await window.TimelineDB.all();
+     const old=all.find(c=>c.id===conversation.id);
+     if(old)conversation.starred=!!old.starred;
+     await window.TimelineDB.put(conversation);
+     setStatus("本地导入成功："+turns.length+" 个问题。","success");
+     setTimeout(()=>location.reload(),700);
+   }catch(e){setStatus(e.message||"导入失败。","error");}
+   finally{button.disabled=false;button.textContent="本地解析并导入";}
+ }
+ $("submitLinkImport").onclick=importLocal;
+})();

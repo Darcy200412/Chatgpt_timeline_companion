@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Timeline">
 <title>ChatGPT Timeline Companion</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><link rel="stylesheet" href="styles.css">
 </head><body>
-<header class="topbar"><div class="brand"><div class="brand-mark">T</div><div><strong>Timeline Companion</strong><small>本地对话时间轴</small></div></div><div class="top-actions"><label class="import-btn" for="fileInput">导入 JSON</label><input id="fileInput" type="file" accept=".json,application/json" hidden><button id="backupBtn" class="ghost">备份</button></div></header>
+<header class="topbar"><div class="brand"><div class="brand-mark">T</div><div><strong>Timeline Companion</strong><small>本地对话时间轴</small></div></div><div class="top-actions"><button id="openLinkImport" class="import-btn">添加分享链接</button><label class="import-btn secondary-import" for="fileInput">导入 JSON</label><input id="fileInput" type="file" accept=".json,application/json" hidden><button id="backupBtn" class="ghost">备份</button></div></header>
 <main class="app-shell">
 <aside class="sidebar"><div class="sidebar-heading"><div><span class="eyebrow">YOUR LIBRARY</span><h1>对话时间轴</h1></div><span id="conversationCount" class="count-pill">0 个会话</span></div>
 <input id="searchInput" class="search" type="search" placeholder="搜索问题、回答或会话…"><div class="filter-row"><button class="filter active" data-filter="all">全部</button><button class="filter" data-filter="starred">收藏</button></div>
@@ -13,5 +13,19 @@
 <div id="conversationView" class="conversation-view hidden"><div class="conversation-header"><div class="conversation-title-wrap"><span class="eyebrow" id="conversationDate">CONVERSATION</span><h2 id="conversationTitle">对话标题</h2><p id="conversationMeta"></p></div><button id="starConversation" class="star-btn">☆</button></div>
 <div class="view-toolbar"><div class="tab-switch"><button class="tab active" data-tab="timeline">问题时间轴</button><button class="tab" data-tab="all">完整对话</button></div><span id="questionCount" class="muted"></span></div>
 <div id="timelinePane" class="timeline-layout"><nav id="questionTimeline" class="question-timeline"></nav><article id="answerDetail" class="answer-detail"><div class="detail-placeholder"><div class="empty-icon">↖</div><strong>选择左侧问题</strong><p>点击时间轴中的问题，查看对应回答和摘要。</p></div></article></div><div id="fullChatPane" class="full-chat hidden"></div></div></section></main>
+<div id="linkModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle">
+<div class="modal-card">
+<div class="modal-head"><div><span class="eyebrow">LOCAL LINK IMPORT</span><h2 id="linkModalTitle">添加 ChatGPT 分享对话</h2></div><button id="closeLinkImport" class="close-modal" aria-label="关闭">×</button></div>
+<p class="modal-help">先在 ChatGPT 中打开分享链接并复制对话文本，再粘贴到下方。所有解析均在本机浏览器完成，不会上传对话内容。</p>
+<label class="field-label" for="shareUrlInput">ChatGPT 分享链接（必填）</label>
+<input id="shareUrlInput" class="field-input" type="url" placeholder="https://chatgpt.com/share/..." autocomplete="url">
+<label class="field-label" for="shareTitleInput">对话标题（可选）</label>
+<input id="shareTitleInput" class="field-input" type="text" placeholder="例如：PSMNet 模型改进讨论">
+<label class="field-label" for="transcriptInput">粘贴对话文本（必填）</label>
+<textarea id="transcriptInput" class="field-input transcript-input" rows="9" placeholder="请粘贴从 ChatGPT 分享页面复制的完整对话文本。建议包含 User / ChatGPT 或你 / ChatGPT 等角色标识。"></textarea>
+<div class="local-privacy"><span>●</span> 本地处理：不调用代理、不向外部服务器发送对话内容。</div>
+<div class="modal-actions"><button id="cancelLinkImport" class="ghost light-ghost">取消</button><button id="submitLinkImport" class="primary-btn">本地解析并导入</button></div>
+<div id="linkImportStatus" class="import-status" aria-live="polite"></div>
+</div></div>
 <div id="toast" class="toast" role="status"></div><script src="parser.js"></script><script src="db.js"></script><script src="app.js"></script>
 </body></html>
